@@ -2,6 +2,7 @@ package store
 
 import (
 	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -155,6 +156,7 @@ func (memory *Memory) RunsFiltered(query model.RunQuery) []model.Run {
 }
 
 func matchesQuery(run model.Run, query model.RunQuery) bool {
+	query = query.Normalized()
 	if query.ProtocolID != "" && run.ProtocolID != query.ProtocolID {
 		return false
 	}
@@ -175,7 +177,7 @@ func matchesQuery(run model.Run, query model.RunQuery) bool {
 
 func runHasParticipant(run model.Run, actor string) bool {
 	for _, participant := range run.Participants {
-		if participant.Actor == actor {
+		if strings.EqualFold(strings.TrimSpace(participant.Role), strings.TrimSpace(actor)) {
 			return true
 		}
 	}

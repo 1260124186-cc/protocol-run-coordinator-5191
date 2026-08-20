@@ -34,7 +34,8 @@ func (server *Server) listRuns(writer http.ResponseWriter, request *http.Request
 		Status:      model.RunStatus(request.URL.Query().Get("status")),
 		Participant: request.URL.Query().Get("participant"),
 	}
-	if query.ProtocolID == "" && query.Status == "" && query.Participant == "" {
+	query = query.Normalized()
+	if !query.HasFilters() {
 		writeJSON(writer, http.StatusOK, map[string]any{"runs": server.summary.Runs()})
 		return
 	}

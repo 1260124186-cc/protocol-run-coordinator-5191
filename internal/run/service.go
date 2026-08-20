@@ -138,5 +138,5 @@ func (service *Service) Progress(id string) (model.Progress, error) {
 
 // List 按查询条件过滤运行，用于运行查询过滤
 func (service *Service) List(query model.RunQuery) []model.Run {
-	return service.store.RunsFiltered(query)
+	return service.store.RunsFiltered(query.Normalized())
 }

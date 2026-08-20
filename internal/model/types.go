@@ -1,6 +1,9 @@
 package model
 
-import "time"
+import (
+	"strings"
+	"time"
+)
 
 type Protocol struct {
 	ID        string    `json:"id"`
@@ -139,4 +142,17 @@ type RunQuery struct {
 	Participant string    `json:"participant,omitempty"`
 	Since       time.Time `json:"since,omitempty"`
 	Until       time.Time `json:"until,omitempty"`
+}
+
+// Normalized returns a copy of the query with textual filter values trimmed.
+func (query RunQuery) Normalized() RunQuery {
+	query.ProtocolID = strings.TrimSpace(query.ProtocolID)
+	query.Status = RunStatus(strings.TrimSpace(string(query.Status)))
+	query.Participant = strings.TrimSpace(query.Participant)
+	return query
+}
+
+// HasFilters reports whether any of the supported list filters was supplied.
+func (query RunQuery) HasFilters() bool {
+	return query.ProtocolID != "" || query.Status != "" || query.Participant != "" || !query.Since.IsZero() || !query.Until.IsZero()
 }
