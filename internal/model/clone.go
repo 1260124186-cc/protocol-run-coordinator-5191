@@ -11,14 +11,20 @@ func CloneObservation(source Observation) Observation {
 	return source
 }
 
+// CloneObservations copies observation state so callers can retain a stable assessment input.
+func CloneObservations(source map[string]Observation) map[string]Observation {
+	result := make(map[string]Observation, len(source))
+	for key, observation := range source {
+		result[key] = CloneObservation(observation)
+	}
+	return result
+}
+
 func CloneRun(source Run) Run {
 	result := source
 	result.Steps = append([]Step(nil), source.Steps...)
 	result.Rules = append([]Rule(nil), source.Rules...)
-	result.Observations = make(map[string]Observation, len(source.Observations))
-	for key, observation := range source.Observations {
-		result.Observations[key] = CloneObservation(observation)
-	}
+	result.Observations = CloneObservations(source.Observations)
 	result.Participants = append([]Participant(nil), source.Participants...)
 	result.Phases = append([]PhaseEvent(nil), source.Phases...)
 	result.Quality = append([]QualityThreshold(nil), source.Quality...)

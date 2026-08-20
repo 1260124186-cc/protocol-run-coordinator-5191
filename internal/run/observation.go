@@ -24,9 +24,14 @@ func (service *Service) Record(id string, observation model.Observation) (model.
 	if _, found := model.StepByID(run.Steps, observation.StepID); !found {
 		return model.Run{}, model.Progress{}, quality.Result{}, model.Invalid("step_id", "step does not belong to this run")
 	}
+	previousObservations := model.CloneObservations(run.Observations)
 	observation.RecordedAt = service.now().UTC()
 	run.Observations[observation.StepID] = observation
-	result := service.assessor.Assess(run.ID, run.Observations)
+	assessmentObservations := previousObservations
+	if _, existed := previousObservations[observation.StepID]; !existed {
+		assessmentObservations = run.Observations
+	}
+	result := service.assessor.AssessSnapshot(run.ID, assessmentObservations)
 	run.Anomalies = quality.FindingsToAnomalies(result.Findings, service.now)
 	progress := model.CalculateProgress(run)
 	if progress.Complete() {

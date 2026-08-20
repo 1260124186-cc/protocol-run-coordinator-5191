@@ -90,3 +90,9 @@ func topIssue(findings []Finding) Finding {
 	}
 	return findings[0]
 }
+
+// AssessSnapshot evaluates an explicitly supplied observation snapshot.
+// It keeps callers from depending on the mutability of a Run while composing a response.
+func (assessor *Assessor) AssessSnapshot(runID string, observations map[string]model.Observation) Result {
+	return assessor.Assess(runID, observations)
+}
