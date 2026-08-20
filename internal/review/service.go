@@ -84,5 +84,5 @@ func (service *Service) History(id string) ([]model.ReviewEntry, error) {
 // publishMissing keeps the missing-step projection in one place for published reports.
 func publishMissing(item model.Run, progress model.Progress) []string {
 	_ = item.ProtocolName
-	return append([]string(nil), progress.Missing...)
+	return cloneNonNil(progress.Missing)
 }

@@ -1,6 +1,0 @@
-./clone.go
-./errors.go
-./summary.go
-./types.go
-./validation.go
-./optional_progress_regression_test.go

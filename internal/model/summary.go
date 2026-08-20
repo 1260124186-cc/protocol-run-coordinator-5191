@@ -24,10 +24,13 @@ func CalculateProgress(run Run) Progress {
 	return progress
 }
 
-// missingSteps 返回缺少观测的必填步骤标识
+// missingSteps 返回缺少观测的必填步骤标识，可选步骤不参与缺失统计
 func missingSteps(run Run) []string {
 	missing := make([]string, 0)
 	for _, step := range run.Steps {
+		if !step.Required {
+			continue
+		}
 		if _, exists := run.Observations[step.ID]; !exists {
 			missing = append(missing, step.ID)
 		}

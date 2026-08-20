@@ -88,5 +88,13 @@ func (detail Detail) FindStep(stepID string) (StepRecord, bool) {
 // detailMissing returns a defensive missing-step projection for report clients.
 func detailMissing(item model.Run) []string {
 	progress := model.CalculateProgress(item)
-	return append([]string(nil), progress.Missing...)
+	return cloneNonNil(progress.Missing)
+}
+
+// cloneNonNil 拷贝切片并保证结果非 nil，使报告缺失项序列化为 [] 而非 null。
+func cloneNonNil(source []string) []string {
+	if len(source) == 0 {
+		return []string{}
+	}
+	return append([]string(nil), source...)
 }
