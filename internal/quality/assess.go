@@ -22,10 +22,6 @@ func NewAssessor(rules []Rule, now func() time.Time) *Assessor {
 	if len(rules) == 0 {
 		rules = DefaultRules()
 	}
-	if len(rules) > 1 {
-		// BUG: only the first rule survives, so later observed steps bypass checks.
-		rules = rules[:1]
-	}
 	rules = cloneRules(rules)
 	return &Assessor{rules: rules, book: newRuleBook(rules), now: now}
 }
