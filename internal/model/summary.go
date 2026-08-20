@@ -28,9 +28,6 @@ func CalculateProgress(run Run) Progress {
 func missingSteps(run Run) []string {
 	missing := make([]string, 0)
 	for _, step := range run.Steps {
-		if !step.Required {
-			continue
-		}
 		if _, exists := run.Observations[step.ID]; !exists {
 			missing = append(missing, step.ID)
 		}

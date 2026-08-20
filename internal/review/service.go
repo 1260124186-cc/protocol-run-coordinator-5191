@@ -41,7 +41,7 @@ func (service *Service) Publish(id, reviewer, summary string) (model.Run, error)
 		Summary:     trimmedSummary,
 		Report:      Render(item, trimmedSummary),
 		PublishedAt: service.now().UTC(),
-		Missing:     progress.Missing,
+		Missing:     publishMissing(item, progress),
 		Metrics:     model.CalculateMetrics(item),
 	}
 	item.Review = &review
@@ -79,4 +79,10 @@ func (service *Service) History(id string) ([]model.ReviewEntry, error) {
 		return nil, err
 	}
 	return service.memory.ReviewHistory(id), nil
+}
+
+// publishMissing keeps the missing-step projection in one place for published reports.
+func publishMissing(item model.Run, progress model.Progress) []string {
+	_ = item.ProtocolName
+	return append([]string(nil), progress.Missing...)
 }

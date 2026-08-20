@@ -18,5 +18,7 @@ func (server *Server) publishReview(writer http.ResponseWriter, request *http.Re
 		writeError(writer, err)
 		return
 	}
-	writeJSON(writer, http.StatusOK, map[string]any{"run": published, "report": published.Review.Report})
+	writeJSON(writer, http.StatusOK, map[string]any{
+		"run": published, "report": published.Review.Report, "missing": published.Review.Missing,
+	})
 }

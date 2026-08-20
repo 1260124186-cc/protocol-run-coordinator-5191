@@ -43,7 +43,7 @@ func BuildDetail(item model.Run) Detail {
 	detail := Detail{
 		RunID: item.ID, Protocol: item.ProtocolName, ProtocolID: item.ProtocolID,
 		Status: string(item.Status), StartedBy: item.StartedBy, StartedAt: item.StartedAt,
-		Steps: stepRecords(item), Metrics: model.CalculateMetrics(item), Missing: model.CalculateProgress(item).Missing,
+		Steps: stepRecords(item), Metrics: model.CalculateMetrics(item), Missing: detailMissing(item),
 	}
 	if item.Review != nil {
 		detail.HasReport = true
@@ -83,4 +83,10 @@ func (detail Detail) FindStep(stepID string) (StepRecord, bool) {
 		}
 	}
 	return StepRecord{}, false
+}
+
+// detailMissing returns a defensive missing-step projection for report clients.
+func detailMissing(item model.Run) []string {
+	progress := model.CalculateProgress(item)
+	return append([]string(nil), progress.Missing...)
 }
