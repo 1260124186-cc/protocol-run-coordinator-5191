@@ -76,8 +76,10 @@ func (memory *Memory) Run(id string) (model.Run, bool) {
 	memory.mu.RLock()
 	defer memory.mu.RUnlock()
 	run, found := memory.runs[id]
-	return model.CloneRun(run), found
+	return memory.readRun(run), found
 }
+
+func (memory *Memory) readRun(run model.Run) model.Run { return model.CloneRun(run) }
 
 // Runs 按启动时间升序返回全部运行副本。
 func (memory *Memory) Runs() []model.Run {

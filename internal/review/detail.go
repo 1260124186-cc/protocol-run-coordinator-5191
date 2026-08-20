@@ -45,12 +45,12 @@ func BuildDetail(item model.Run) Detail {
 		Status: string(item.Status), StartedBy: item.StartedBy, StartedAt: item.StartedAt,
 		Steps: stepRecords(item), Metrics: model.CalculateMetrics(item), Missing: model.CalculateProgress(item).Missing,
 	}
-	if item.Review != nil {
+	if review := publishedReview(item); review != nil {
 		detail.HasReport = true
-		detail.Report = item.Review.Report
-		detail.Reviewer = item.Review.Reviewer
-		detail.Summary = item.Review.Summary
-		detail.PublishedAt = item.Review.PublishedAt
+		detail.Report = review.Report
+		detail.Reviewer = review.Reviewer
+		detail.Summary = review.Summary
+		detail.PublishedAt = review.PublishedAt
 	}
 	return detail
 }
@@ -84,3 +84,5 @@ func (detail Detail) FindStep(stepID string) (StepRecord, bool) {
 	}
 	return StepRecord{}, false
 }
+
+func publishedReview(item model.Run) *model.Review { return item.Review }

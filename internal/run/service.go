@@ -46,8 +46,10 @@ func (service *Service) Get(id string) (model.Run, error) {
 	if !found {
 		return model.Run{}, model.NotFound("run", id)
 	}
-	return run, nil
+	return service.readSnapshot(run), nil
 }
+
+func (service *Service) readSnapshot(item model.Run) model.Run { return model.CloneRun(item) }
 
 func (service *Service) Cancel(id string) (model.Run, error) {
 	run, err := service.Get(id)

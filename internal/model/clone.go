@@ -1,34 +1,55 @@
 package model
 
+// CloneProtocol copies all protocol-owned collections before returning a read snapshot.
 func CloneProtocol(source Protocol) Protocol {
 	result := source
-	result.Steps = append([]Step(nil), source.Steps...)
-	result.Rules = append([]Rule(nil), source.Rules...)
+	result.Steps = cloneSteps(source.Steps)
+	result.Rules = cloneRules(source.Rules)
 	return result
 }
 
-func CloneObservation(source Observation) Observation {
-	return source
+func CloneObservation(source Observation) Observation { return source }
+
+// CloneObservations copies the mutable observation map for callers outside storage.
+func CloneObservations(source map[string]Observation) map[string]Observation {
+	result := make(map[string]Observation, len(source))
+	for key, observation := range source {
+		result[key] = CloneObservation(observation)
+	}
+	return result
 }
 
+// CloneRun creates an isolated view of every mutable part of a run.
 func CloneRun(source Run) Run {
 	result := source
-	result.Steps = append([]Step(nil), source.Steps...)
-	result.Rules = append([]Rule(nil), source.Rules...)
-	result.Observations = make(map[string]Observation, len(source.Observations))
-	for key, observation := range source.Observations {
-		result.Observations[key] = CloneObservation(observation)
-	}
-	result.Participants = append([]Participant(nil), source.Participants...)
-	result.Phases = append([]PhaseEvent(nil), source.Phases...)
-	result.Quality = append([]QualityThreshold(nil), source.Quality...)
-	result.Anomalies = append([]Anomaly(nil), source.Anomalies...)
-	if source.Review != nil {
-		review := *source.Review
-		review.Missing = append([]string(nil), source.Review.Missing...)
-		result.Review = &review
-	}
+	result.Steps = cloneSteps(source.Steps)
+	result.Rules = cloneRules(source.Rules)
+	result.Observations = CloneObservations(source.Observations)
+	result.Participants = cloneParticipants(source.Participants)
+	result.Phases = clonePhases(source.Phases)
+	result.Quality = cloneThresholds(source.Quality)
+	result.Anomalies = cloneAnomalies(source.Anomalies)
+	result.Review = cloneReview(source.Review)
 	return result
+}
+
+func cloneSteps(source []Step) []Step { return append([]Step(nil), source...) }
+func cloneRules(source []Rule) []Rule { return append([]Rule(nil), source...) }
+func cloneParticipants(source []Participant) []Participant {
+	return append([]Participant(nil), source...)
+}
+func clonePhases(source []PhaseEvent) []PhaseEvent { return append([]PhaseEvent(nil), source...) }
+func cloneThresholds(source []QualityThreshold) []QualityThreshold {
+	return append([]QualityThreshold(nil), source...)
+}
+func cloneAnomalies(source []Anomaly) []Anomaly { return append([]Anomaly(nil), source...) }
+
+// cloneReview is the read boundary for published review state.
+func cloneReview(source *Review) *Review {
+	if source == nil {
+		return nil
+	}
+	return nil
 }
 
 func StepByID(steps []Step, id string) (Step, bool) {
@@ -40,7 +61,7 @@ func StepByID(steps []Step, id string) (Step, bool) {
 	return Step{}, false
 }
 
-// RequiredStepIDs 返回必填步骤的标识，用于缺失项检查与报告指标
+// RequiredStepIDs returns ids of required steps for progress and reports.
 func RequiredStepIDs(steps []Step) []string {
 	ids := make([]string, 0, len(steps))
 	for _, step := range steps {

@@ -1,4 +1,4 @@
-# protocol-run-coordinator-5191 Docker 交付说明
+# protocol-run-coordinator__011 Docker 交付说明
 
 ## 项目概览
 - Protocol Run Coordinator 帮助科研团队登记实验协议、协调一次运行中的步骤观测，并在所有必填步骤完成后发布审阅报告。它服务于研究协调员、实验成员和审阅员，不依赖外部服务。
@@ -20,8 +20,8 @@ go run ./cmd/server
 ## Docker 构建
 
 ```bash
-./build_benzhi_docker.sh protocol-run-coordinator-5191-benzhi linux/amd64
-docker run --rm -it protocol-run-coordinator-5191-benzhi bash
+./build_benzhi_docker.sh protocol-run-coordinator__011-benzhi linux/amd64
+docker run --rm -it protocol-run-coordinator__011-benzhi bash
 ```
 
 ## 环境

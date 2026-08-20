@@ -1,0 +1,6 @@
+./clone.go
+./errors.go
+./summary.go
+./types.go
+./validation.go
+./review_clone_diagnosis_test.go
