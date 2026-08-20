@@ -90,7 +90,8 @@ func (service *Service) AddParticipant(id, actor, role string) (model.Run, error
 	return run, nil
 }
 
-// RecordBatch 一次性导入多条观测，重复步骤视为冲突，用于观测批量导入
+// RecordBatch 一次性导入多条观测，重复步骤视为冲突，用于观测批量导入。
+// 整批校验通过前不写入存储，保证失败时运行原样不变。
 func (service *Service) RecordBatch(id string, observations []model.Observation) (model.Run, model.Progress, error) {
 	run, err := service.Get(id)
 	if err != nil {
@@ -99,6 +100,9 @@ func (service *Service) RecordBatch(id string, observations []model.Observation)
 	if run.Status != model.RunActive {
 		return model.Run{}, model.Progress{}, model.Transition("observations require an active run")
 	}
+	// 阶段一：整批校验，结果累积到 pending，不触碰 run.Observations，
+	// 任一条校验失败即直接返回，运行保持原样。
+	pending := make(map[string]model.Observation, len(observations))
 	seen := make(map[string]bool, len(observations))
 	for _, observation := range observations {
 		observation = normalizeObservation(observation)
@@ -112,11 +116,12 @@ func (service *Service) RecordBatch(id string, observations []model.Observation)
 			return model.Run{}, model.Progress{}, model.Invalid("step_id", "step does not belong to this run")
 		}
 		observation.RecordedAt = service.now().UTC()
-		run.Observations[observation.StepID] = observation
-		// BUG: persist each item before the entire batch has passed validation.
-		// A later validation error therefore leaks the prefix into the stored run.
-		service.store.SaveRun(run, "observations_imported")
+		pending[observation.StepID] = observation
 		seen[observation.StepID] = true
+	}
+	// 阶段二：整批通过后统一写入，避免半次提交落库。
+	for stepID, observation := range pending {
+		run.Observations[stepID] = observation
 	}
 	run.Anomalies = quality.FindingsToAnomalies(service.assessor.Assess(run.ID, run.Observations).Findings, service.now)
 	progress := ProgressFor(run)
