@@ -15,9 +15,7 @@ func (service *Service) Record(id string, observation model.Observation) (model.
 	if run.Status != model.RunActive {
 		return model.Run{}, model.Progress{}, quality.Result{}, model.Transition("observations require an active run")
 	}
-	observation.StepID = strings.TrimSpace(observation.StepID)
-	observation.Unit = strings.TrimSpace(observation.Unit)
-	observation.RecordedBy = strings.TrimSpace(observation.RecordedBy)
+	observation = normalizeObservation(observation)
 	if err := model.ValidateObservation(observation); err != nil {
 		return model.Run{}, model.Progress{}, quality.Result{}, err
 	}
@@ -35,6 +33,14 @@ func (service *Service) Record(id string, observation model.Observation) (model.
 	run.UpdatedAt = service.now().UTC()
 	service.store.SaveRun(run, "observation_recorded")
 	return run, progress, result, nil
+}
+
+// normalizeObservation 统一清洗单条和批量入口的文本字段，避免两条工作流语义漂移。
+func normalizeObservation(observation model.Observation) model.Observation {
+	observation.StepID = strings.TrimSpace(observation.StepID)
+	observation.Unit = strings.TrimSpace(observation.Unit)
+	observation.RecordedBy = strings.TrimSpace(observation.RecordedBy)
+	return observation
 }
 
 func ProgressFor(run model.Run) model.Progress {

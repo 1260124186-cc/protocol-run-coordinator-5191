@@ -1,0 +1,6 @@
+./observation.go
+./service.go
+./transitions.go
+./view.go
+./batch_atomicity_test.go
+./service_test.go

@@ -97,6 +97,12 @@ type Anomaly struct {
 	MarkedAt time.Time `json:"marked_at"`
 }
 
+// BatchReceipt 描述批量观测导入的接收结果，供接口和审阅侧确认一次性提交。
+type BatchReceipt struct {
+	Accepted int  `json:"accepted"`
+	Atomic   bool `json:"atomic"`
+}
+
 type Observation struct {
 	StepID     string    `json:"step_id"`
 	Value      float64   `json:"value"`

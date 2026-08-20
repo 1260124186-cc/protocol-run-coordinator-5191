@@ -73,7 +73,10 @@ func (server *Server) batchObservations(writer http.ResponseWriter, request *htt
 		writeError(writer, err)
 		return
 	}
-	writeJSON(writer, http.StatusOK, map[string]any{"run": item, "progress": progress, "percent": progress.Percentage()})
+	writeJSON(writer, http.StatusOK, map[string]any{
+		"run": item, "progress": progress, "percent": progress.Percentage(),
+		"batch": model.BatchReceipt{Accepted: len(input.Observations), Atomic: true},
+	})
 }
 
 // commentInput 描述追加审阅意见的请求体

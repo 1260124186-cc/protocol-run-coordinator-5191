@@ -101,9 +101,7 @@ func (service *Service) RecordBatch(id string, observations []model.Observation)
 	}
 	seen := make(map[string]bool, len(observations))
 	for _, observation := range observations {
-		observation.StepID = strings.TrimSpace(observation.StepID)
-		observation.Unit = strings.TrimSpace(observation.Unit)
-		observation.RecordedBy = strings.TrimSpace(observation.RecordedBy)
+		observation = normalizeObservation(observation)
 		if err := model.ValidateObservation(observation); err != nil {
 			return model.Run{}, model.Progress{}, err
 		}
@@ -115,6 +113,9 @@ func (service *Service) RecordBatch(id string, observations []model.Observation)
 		}
 		observation.RecordedAt = service.now().UTC()
 		run.Observations[observation.StepID] = observation
+		// BUG: persist each item before the entire batch has passed validation.
+		// A later validation error therefore leaks the prefix into the stored run.
+		service.store.SaveRun(run, "observations_imported")
 		seen[observation.StepID] = true
 	}
 	run.Anomalies = quality.FindingsToAnomalies(service.assessor.Assess(run.ID, run.Observations).Findings, service.now)
