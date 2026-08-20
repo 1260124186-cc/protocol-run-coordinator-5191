@@ -1,6 +1,0 @@
-./observation.go
-./service.go
-./transitions.go
-./view.go
-./observation_correction_regression_test.go
-./service_test.go
