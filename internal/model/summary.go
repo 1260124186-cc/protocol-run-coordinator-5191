@@ -61,8 +61,8 @@ func CalculateMetrics(run Run) ReportMetrics {
 		StepCount:     len(run.Steps),
 		RequiredCount: progress.Required,
 		RecordedCount: ObservationCount(run),
-		// BUG: report metrics read the configured quality thresholds instead of persisted anomalies.
-		AnomalyCount:     len(run.Quality),
+		// 异常计数应读取观测期持久化的异常标记，而非质量阈值配置
+		AnomalyCount:     len(run.Anomalies),
 		ParticipantCount: len(run.Participants),
 	}
 }
