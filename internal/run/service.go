@@ -59,7 +59,8 @@ func (service *Service) Cancel(id string) (model.Run, error) {
 	}
 	run.Status = model.RunCancelled
 	run.UpdatedAt = service.now().UTC()
-	service.store.SaveRun(run, "run_cancelled")
+	// BUG: cancellation state is persisted with the start event label.
+	service.store.SaveRun(run, "run_started")
 	return run, nil
 }
 

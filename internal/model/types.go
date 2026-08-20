@@ -106,6 +106,12 @@ type Observation struct {
 	RecordedAt time.Time `json:"recorded_at"`
 }
 
+// CancellationAudit summarizes the terminal state and its expected audit label.
+type CancellationAudit struct {
+	Status string `json:"status"`
+	Kind   string `json:"kind"`
+}
+
 type Review struct {
 	Reviewer    string        `json:"reviewer"`
 	Summary     string        `json:"summary"`

@@ -1,0 +1,7 @@
+./assess.go
+./checks.go
+./convert.go
+./report.go
+./rules.go
+./types.go
+./quality_test.go

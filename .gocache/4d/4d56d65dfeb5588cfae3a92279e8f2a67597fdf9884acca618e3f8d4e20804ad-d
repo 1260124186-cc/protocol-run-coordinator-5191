@@ -1,0 +1,5 @@
+./detail.go
+./report.go
+./service.go
+./detail_test.go
+./service_test.go

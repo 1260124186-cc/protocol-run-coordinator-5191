@@ -49,6 +49,15 @@ func (service *Service) build(events []store.Event, runID string) Log {
 }
 
 // Summary 统计事件流中的各类事件数量，用于审计概览。
+// CancellationAudit returns the latest event kind for a run, when present.
+func (service *Service) CancellationAudit(runID string) (Entry, bool) {
+	log, err := service.ForRun(runID)
+	if err != nil {
+		return Entry{}, false
+	}
+	return log.Latest()
+}
+
 func (service *Service) Summary() map[string]int {
 	summary := make(map[string]int)
 	for _, event := range service.memory.Events() {

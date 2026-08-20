@@ -74,9 +74,11 @@ func (server *Server) cancelRun(writer http.ResponseWriter, request *http.Reques
 	if log, logErr := server.audit.ForRun(item.ID); logErr == nil {
 		eventCount = log.Count
 	}
+	latest, _ := server.audit.CancellationAudit(item.ID)
 	writeJSON(writer, http.StatusOK, map[string]any{
 		"run":       run.MakeView(item),
 		"cancelled": true,
 		"events":    eventCount,
+		"audit":     model.CancellationAudit{Status: string(item.Status), Kind: latest.Kind},
 	})
 }

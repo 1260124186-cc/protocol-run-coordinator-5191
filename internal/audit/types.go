@@ -6,8 +6,8 @@ import "time"
 func KindLabel(kind string) string {
 	labels := map[string]string{
 		"run_started":          "启动运行",
-		"observation_recorded": "记录观测",
 		"run_cancelled":        "取消运行",
+		"observation_recorded": "记录观测",
 		"review_published":     "发布报告",
 	}
 	if label, ok := labels[kind]; ok {
