@@ -1,0 +1,19 @@
+{
+  "shape": "backend",
+  "service": {
+    "command": "go run ./cmd/server",
+    "startup_timeout_seconds": 20,
+    "health": {"url": "http://127.0.0.1:18085/healthz", "method": "GET", "status": 200, "contains": "ok"},
+    "api": {"url": "http://127.0.0.1:18085/healthz", "method": "GET", "status": 200, "contains": "service"}
+  },
+  "workflow_checks": [
+    {"workflow_id": "create-protocol", "url": "http://127.0.0.1:18085/demo/create", "method": "POST", "status": 200, "contains": "protocol"},
+    {"workflow_id": "start-run", "url": "http://127.0.0.1:18085/demo/start", "method": "POST", "status": 200, "contains": "active"},
+    {"workflow_id": "record-observation", "url": "http://127.0.0.1:18085/demo/observe", "method": "POST", "status": 200, "contains": "progress"},
+    {"workflow_id": "assess-quality", "url": "http://127.0.0.1:18085/demo/observe", "method": "POST", "status": 200, "contains": "progress"},
+    {"workflow_id": "publish-review", "url": "http://127.0.0.1:18085/demo/review", "method": "POST", "status": 200, "contains": "completed"},
+    {"workflow_id": "audit-timeline", "url": "http://127.0.0.1:18085/audit/events", "method": "GET", "status": 200, "contains": "sequence"},
+    {"workflow_id": "create-protocol", "url": "http://127.0.0.1:18085/templates", "method": "GET", "status": 200, "contains": "template"},
+    {"workflow_id": "start-run", "url": "http://127.0.0.1:18085/runs", "method": "GET", "status": 200, "contains": "runs"}
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "name": "protocol-run-coordinator",
+  "summary": "协调科研实验协议、执行运行、观测记录、质量评估和审阅报告的 HTTP 服务",
+  "user_roles": ["研究协调员", "实验成员", "审阅员"],
+  "entities": ["protocol", "run", "observation", "review", "audit_event", "timeline"],
+  "workflows": [
+    {
+      "id": "create-protocol",
+      "name": "创建研究协议",
+      "actor": "研究协调员",
+      "entry": "POST /protocols",
+      "steps": ["校验协议目标与步骤", "保存草稿协议并返回步骤"],
+      "success": "返回包含有序步骤的协议",
+      "failure": "缺少目标或重复步骤时返回可识别错误",
+      "verification": "HTTP 创建协议后读取返回的步骤数量"
+    },
+    {
+      "id": "start-run",
+      "name": "启动实验运行",
+      "actor": "研究协调员",
+      "entry": "POST /protocols/{id}/runs",
+      "steps": ["读取协议快照", "创建运行计划并进入进行状态"],
+      "success": "返回 active 状态的运行",
+      "failure": "协议不存在时返回未找到错误",
+      "verification": "HTTP 创建协议后启动运行并检查状态"
+    },
+    {
+      "id": "record-observation",
+      "name": "记录实验观测",
+      "actor": "实验成员",
+      "entry": "POST /runs/{id}/observations",
+      "steps": ["校验运行和步骤", "合并观测、评估质量并更新完成度"],
+      "success": "返回更新后的完成度与质量评估",
+      "failure": "无效步骤或非进行状态返回可识别错误",
+      "verification": "HTTP 启动运行后提交首个步骤观测"
+    },
+    {
+      "id": "assess-quality",
+      "name": "评估观测质量",
+      "actor": "实验成员",
+      "entry": "POST /runs/{id}/observations",
+      "steps": ["对照阈值规则评估观测", "把错误级结论转为异常标记"],
+      "success": "返回带质量摘要与代表问题的评估结果",
+      "failure": "越界或单位不一致标记为错误级问题",
+      "verification": "单元测试覆盖范围内外与缺备注场景"
+    },
+    {
+      "id": "publish-review",
+      "name": "发布审阅报告",
+      "actor": "审阅员",
+      "entry": "POST /runs/{id}/review",
+      "steps": ["汇总观测完整性", "生成报告并完成运行"],
+      "success": "返回已发布报告和 completed 状态",
+      "failure": "存在缺失步骤时拒绝发布",
+      "verification": "HTTP 完整运行后发布并查询报告详情"
+    },
+    {
+      "id": "audit-timeline",
+      "name": "追溯运行事件",
+      "actor": "审阅员",
+      "entry": "GET /runs/{id}/timeline",
+      "steps": ["汇总启动、观测、取消与审阅事件", "按时间排列为时间线节点"],
+      "success": "返回有序时间线与审计事件日志",
+      "failure": "运行不存在时返回未找到错误",
+      "verification": "HTTP 记录观测后查询时间线与审计"
+    }
+  ],
+  "module_plan": [
+    {"package": "internal/protocol", "workflow_ids": ["create-protocol", "start-run"]},
+    {"package": "internal/run", "workflow_ids": ["start-run", "record-observation", "publish-review"]},
+    {"package": "internal/quality", "workflow_ids": ["assess-quality", "record-observation"]},
+    {"package": "internal/review", "workflow_ids": ["publish-review"]},
+    {"package": "internal/summary", "workflow_ids": ["create-protocol", "start-run"]},
+    {"package": "internal/timeline", "workflow_ids": ["audit-timeline"]},
+    {"package": "internal/audit", "workflow_ids": ["audit-timeline"]},
+    {"package": "internal/httpapi", "workflow_ids": ["create-protocol", "start-run", "record-observation", "assess-quality", "publish-review", "audit-timeline"]}
+  ],
+  "interfaces": [
+    {"name": "protocol HTTP API", "workflow_ids": ["create-protocol"]},
+    {"name": "run HTTP API", "workflow_ids": ["start-run", "record-observation"]},
+    {"name": "review HTTP API", "workflow_ids": ["publish-review"]},
+    {"name": "quality HTTP API", "workflow_ids": ["assess-quality"]},
+    {"name": "audit HTTP API", "workflow_ids": ["audit-timeline"]}
+  ]
+}
