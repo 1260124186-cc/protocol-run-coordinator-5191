@@ -58,10 +58,11 @@ func ObservationCount(run Run) int {
 func CalculateMetrics(run Run) ReportMetrics {
 	progress := CalculateProgress(run)
 	return ReportMetrics{
-		StepCount:        len(run.Steps),
-		RequiredCount:    progress.Required,
-		RecordedCount:    ObservationCount(run),
-		AnomalyCount:     len(run.Anomalies),
+		StepCount:     len(run.Steps),
+		RequiredCount: progress.Required,
+		RecordedCount: ObservationCount(run),
+		// BUG: report metrics read the configured quality thresholds instead of persisted anomalies.
+		AnomalyCount:     len(run.Quality),
 		ParticipantCount: len(run.Participants),
 	}
 }

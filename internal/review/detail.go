@@ -39,11 +39,16 @@ type Detail struct {
 }
 
 // BuildDetail 把运行展开为结构化报告详情，含每步观测与汇总指标。
+// MetricsForReport keeps report detail and publication on the same metric projection.
+func MetricsForReport(item model.Run) model.ReportMetrics {
+	return model.CalculateMetrics(item)
+}
+
 func BuildDetail(item model.Run) Detail {
 	detail := Detail{
 		RunID: item.ID, Protocol: item.ProtocolName, ProtocolID: item.ProtocolID,
 		Status: string(item.Status), StartedBy: item.StartedBy, StartedAt: item.StartedAt,
-		Steps: stepRecords(item), Metrics: model.CalculateMetrics(item), Missing: model.CalculateProgress(item).Missing,
+		Steps: stepRecords(item), Metrics: MetricsForReport(item), Missing: model.CalculateProgress(item).Missing,
 	}
 	if item.Review != nil {
 		detail.HasReport = true

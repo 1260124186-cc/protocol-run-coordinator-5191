@@ -42,7 +42,7 @@ func (service *Service) Publish(id, reviewer, summary string) (model.Run, error)
 		Report:      Render(item, trimmedSummary),
 		PublishedAt: service.now().UTC(),
 		Missing:     progress.Missing,
-		Metrics:     model.CalculateMetrics(item),
+		Metrics:     MetricsForReport(item),
 	}
 	item.Review = &review
 	item.Status = model.RunCompleted
