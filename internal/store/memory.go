@@ -175,9 +175,10 @@ func matchesQuery(run model.Run, query model.RunQuery) bool {
 	return true
 }
 
+// runHasParticipant 按 Actor（参与者姓名）匹配，避免把成员姓名误当成角色。
 func runHasParticipant(run model.Run, actor string) bool {
 	for _, participant := range run.Participants {
-		if strings.EqualFold(strings.TrimSpace(participant.Role), strings.TrimSpace(actor)) {
+		if strings.EqualFold(strings.TrimSpace(participant.Actor), strings.TrimSpace(actor)) {
 			return true
 		}
 	}
