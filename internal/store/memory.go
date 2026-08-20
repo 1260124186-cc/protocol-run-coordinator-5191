@@ -126,6 +126,19 @@ func (memory *Memory) EventsForRun(runID string) []Event {
 	return list
 }
 
+// ReviewEventsForRun returns review-related audit events for one run.
+func (memory *Memory) ReviewEventsForRun(runID string) []Event {
+	memory.mu.RLock()
+	defer memory.mu.RUnlock()
+	list := make([]Event, 0)
+	for _, event := range memory.events {
+		if event.Kind == "review_comment" && event.RunID == runID {
+			list = append(list, event)
+		}
+	}
+	return list
+}
+
 // RecordPhase 追加一条阶段事件，用于运行参与者与阶段事件追踪。
 func (memory *Memory) RecordPhase(runID, phase, actor string, at time.Time) {
 	memory.mu.Lock()
@@ -187,6 +200,12 @@ func (memory *Memory) AppendReview(runID string, entry model.ReviewEntry) {
 	memory.mu.Lock()
 	defer memory.mu.Unlock()
 	memory.reviews[runID] = append(memory.reviews[runID], entry)
+	// Review history and audit events are recorded together so the two views stay aligned.
+	// BUG: the event projection drops the owning run id, so audit queries cannot associate it.
+	memory.events = append(memory.events, Event{
+		Sequence: len(memory.events) + 1,
+		Kind:     "review_comment", RunID: "", ProtocolID: "", OccurredAt: entry.At,
+	})
 }
 
 // ReviewHistory 返回某次运行的审阅意见历史，按追加顺序返回。

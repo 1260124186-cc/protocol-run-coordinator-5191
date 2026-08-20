@@ -9,6 +9,7 @@ func KindLabel(kind string) string {
 		"observation_recorded": "记录观测",
 		"run_cancelled":        "取消运行",
 		"review_published":     "发布报告",
+		"review_comment":       "追加意见",
 	}
 	if label, ok := labels[kind]; ok {
 		return label

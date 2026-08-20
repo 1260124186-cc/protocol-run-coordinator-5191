@@ -25,7 +25,9 @@ func (service *Service) ForRun(runID string) (Log, error) {
 	if _, found := service.memory.Run(runID); !found {
 		return Log{}, model.NotFound("run", runID)
 	}
-	return service.build(service.memory.EventsForRun(runID), runID), nil
+	events := service.memory.EventsForRun(runID)
+	events = append(events, service.memory.ReviewEventsForRun(runID)...)
+	return service.build(events, runID), nil
 }
 
 // build 把存储事件转换为审计条目，并补充运行与协议上下文。

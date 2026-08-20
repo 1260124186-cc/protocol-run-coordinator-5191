@@ -95,7 +95,11 @@ func (server *Server) addComment(writer http.ResponseWriter, request *http.Reque
 		writeError(writer, err)
 		return
 	}
-	writeJSON(writer, http.StatusCreated, map[string]any{"entry": entry})
+	auditEvents := 0
+	if log, auditErr := server.audit.ForRun(request.PathValue("id")); auditErr == nil {
+		auditEvents = log.Count
+	}
+	writeJSON(writer, http.StatusCreated, map[string]any{"entry": entry, "audit_events": auditEvents})
 }
 
 // listComments 返回某次运行的审阅意见历史，附带计数与最新审阅员，用于审阅意见历史
