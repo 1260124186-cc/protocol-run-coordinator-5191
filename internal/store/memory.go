@@ -155,10 +155,9 @@ func (memory *Memory) RunsFiltered(query model.RunQuery) []model.Run {
 }
 
 func matchesQuery(run model.Run, query model.RunQuery) bool {
-	if query.ProtocolID != "" && run.ProtocolID != query.ProtocolID {
-		return false
-	}
-	if query.Status != "" && run.Status != query.Status {
+	protocolMatches := query.ProtocolID == "" || run.ProtocolID == query.ProtocolID
+	statusMatches := query.Status == "" || run.Status == query.Status
+	if !protocolMatches && !statusMatches {
 		return false
 	}
 	if !query.Since.IsZero() && run.StartedAt.Before(query.Since) {

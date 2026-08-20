@@ -1,6 +1,9 @@
 package model
 
-import "time"
+import (
+	"strings"
+	"time"
+)
 
 type Protocol struct {
 	ID        string    `json:"id"`
@@ -139,4 +142,9 @@ type RunQuery struct {
 	Participant string    `json:"participant,omitempty"`
 	Since       time.Time `json:"since,omitempty"`
 	Until       time.Time `json:"until,omitempty"`
+}
+
+// IsEmpty reports whether a list request has no narrowing conditions.
+func (query RunQuery) IsEmpty() bool {
+	return strings.TrimSpace(query.ProtocolID) == "" && query.Status == "" && strings.TrimSpace(query.Participant) == "" && query.Since.IsZero() && query.Until.IsZero()
 }
