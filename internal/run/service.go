@@ -15,11 +15,18 @@ type Service struct {
 	protocols *protocol.Service
 	ids       *store.IDs
 	assessor  *quality.Assessor
+	ruleCount int
 	now       func() time.Time
 }
 
 func NewService(memory *store.Memory, protocols *protocol.Service, ids *store.IDs) *Service {
-	return &Service{store: memory, protocols: protocols, ids: ids, assessor: quality.NewAssessor(quality.DefaultRules(), time.Now), now: time.Now}
+	assessor := quality.NewAssessor(quality.DefaultRules(), time.Now)
+	return &Service{store: memory, protocols: protocols, ids: ids, assessor: assessor, ruleCount: len(assessor.Rules()), now: time.Now}
+}
+
+// QualityRuleCount 返回运行服务当前加载的质量规则数量。
+func (service *Service) QualityRuleCount() int {
+	return service.ruleCount
 }
 
 func (service *Service) Start(protocolID, coordinator string) (model.Run, error) {

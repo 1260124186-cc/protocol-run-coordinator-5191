@@ -30,7 +30,12 @@ type ruleBook struct {
 	entries map[string]Rule
 }
 
+func cloneRules(rules []Rule) []Rule {
+	return append([]Rule(nil), rules...)
+}
+
 func newRuleBook(rules []Rule) ruleBook {
+	rules = cloneRules(rules)
 	book := ruleBook{entries: make(map[string]Rule, len(rules))}
 	for _, rule := range rules {
 		book.entries[rule.StepID] = rule

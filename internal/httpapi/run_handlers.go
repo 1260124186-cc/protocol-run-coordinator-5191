@@ -53,15 +53,16 @@ func (server *Server) recordObservation(writer http.ResponseWriter, request *htt
 		writeError(writer, err)
 		return
 	}
-	writeJSON(writer, http.StatusOK, qualityResponse{Run: item, Progress: progress, Percent: progress.Percentage(), Quality: qualityResult})
+	writeJSON(writer, http.StatusOK, qualityResponse{Run: item, Progress: progress, Percent: progress.Percentage(), Quality: qualityResult, RuleCount: qualityResult.Summary.RuleCount})
 }
 
 // qualityResponse 是观测记录请求的响应体，显式携带质量评估结果
 type qualityResponse struct {
-	Run      model.Run      `json:"run"`
-	Progress model.Progress `json:"progress"`
-	Percent  int            `json:"percent"`
-	Quality  quality.Result `json:"quality"`
+	Run       model.Run      `json:"run"`
+	Progress  model.Progress `json:"progress"`
+	Percent   int            `json:"percent"`
+	Quality   quality.Result `json:"quality"`
+	RuleCount int            `json:"rule_count"`
 }
 
 func (server *Server) cancelRun(writer http.ResponseWriter, request *http.Request) {

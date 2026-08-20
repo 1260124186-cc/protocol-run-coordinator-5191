@@ -26,7 +26,7 @@ func (service *Service) Record(id string, observation model.Observation) (model.
 	}
 	observation.RecordedAt = service.now().UTC()
 	run.Observations[observation.StepID] = observation
-	result := service.assessor.Assess(run.ID, run.Observations)
+	result := service.assess(run)
 	run.Anomalies = quality.FindingsToAnomalies(result.Findings, service.now)
 	progress := model.CalculateProgress(run)
 	if progress.Complete() {
@@ -35,6 +35,13 @@ func (service *Service) Record(id string, observation model.Observation) (model.
 	run.UpdatedAt = service.now().UTC()
 	service.store.SaveRun(run, "observation_recorded")
 	return run, progress, result, nil
+}
+
+// assess 统一质量评估入口，确保结果摘要与服务加载的规则集一致。
+func (service *Service) assess(run model.Run) quality.Result {
+	result := service.assessor.Assess(run.ID, run.Observations)
+	result.Summary.RuleCount = service.ruleCount
+	return result
 }
 
 func ProgressFor(run model.Run) model.Progress {
